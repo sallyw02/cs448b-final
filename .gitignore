@@ -1,0 +1,7 @@
+# Raw downloads are large and can be re-created with scripts/download_*.py
+data/raw/
+
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/

@@ -5,3 +5,9 @@ __pycache__/
 *.pyc
 .DS_Store
 .ipynb_checkpoints/
+
+# Cleaned intermediate tables, rebuilt by scripts/clean_flights.py
+data/clean/
+
+# Personal notes, never committed
+private/

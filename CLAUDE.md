@@ -103,6 +103,21 @@ Comparison baselines:
 3. **Linked chart of delay causes.** Stacked or grouped bars by cause (airline, weather, air traffic system, late aircraft). Filters for airline, policy period, and fog versus clear. This chart carries the main finding: how much of the 2026 delay came from the rule rather than from weather.
 4. **Stretch goal:** a "your flight" tool where readers pick a route and time of day and see their chance of a 30+ minute delay in each period.
 
+## Article structure
+
+1. **Intro.** Set the context and draw the reader in. Why should they care?
+2. **Methodology and origin of interest.** How we became interested, where the data comes from, and how we cleaned it.
+3. **Visual 1.** A short intro that poses the chart's question as its title (for example "Which players get an outsized share of Fox News' attention?"), then the visual, then key takeaways.
+4. **Visual 2.** Same pattern.
+5. **Visual 3.** Same pattern.
+6. **Conclusion.**
+
+Every toggle, filter, and highlighted statistic must serve that chart's question. Leave out features that do not add to the story.
+
+## Working agreement
+
+- Before implementing each visualization, we decide its focus and core message or takeaway together. Claude proposes options and waits for a decision before writing the chart code.
+
 ## Priorities
 
 1. Data pipeline working end to end, with numbers sanity checked against BTS monthly summaries.

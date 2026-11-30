@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stuck Over the Bay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="kicker">Bay Area · Air travel</p>
+      <h1>Stuck Over the Bay</h1>
+      <p class="dek">In 2026, the FAA stopped planes from landing side by side at SFO. Here is what that did to your flight.</p>
+      <p class="byline">A CS 448B final project · Stanford, Fall 2026</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Intro: set the scene and say why it matters -->
+    <section class="prose intro">
+      <p class="lead">
+        You have boarded in Denver, the door is closed, and the captain comes on the intercom. San Francisco
+        is not taking any more arrivals right now, so you will wait at the gate. In the spring and summer of
+        2026, that announcement became routine.
+      </p>
+      <p>
+        On March 30, 2026, SFO closed one of its four runways for repaving. The next day, the FAA banned the
+        airport's signature move, landing two planes side by side on its closely spaced parallel runways, even
+        in clear weather. Together, the two changes cut the number of planes SFO could land each hour from
+        about 54 to 36.
+      </p>
+
+      <div class="big-stat">
+        <div class="big-stat-number">44%</div>
+        <div class="big-stat-text">
+          of flights into SFO landed 15 or more minutes late between March 30 and September 28, 2026.
+          On the same dates in 2025, it was 23.5%.
+        </div>
+      </div>
+
+      <p>
+        Added up, flights into SFO spent roughly 16,500 more hours late than they would have at 2025's pace.
+        And because the FAA holds SFO-bound planes at their departure airports when San Francisco is full,
+        the slowdown did not stay in the Bay Area. It showed up as late departures in cities across the country.
+      </p>
+      <p>
+        San Francisco has always had a delay problem, mostly because of fog. So this story asks three
+        questions. How much worse did flying into SFO get? How far did the slowdown spread? And how much of
+        it came from the new rule rather than the weather?
+      </p>
+    </section>
+
+    <!-- 2. Methodology and origin of interest -->
+    <section class="prose methods" id="methods">
+      <p class="section-kicker">How I did this</p>
+      <h2>Why I looked, and where the numbers come from</h2>
+      <p>
+        I live in the Bay Area and fly in and out of SFO as a Stanford student. In 2026, it felt like delays
+        at SFO had become the norm. When I read that the FAA had cut the airport's arrival rate, I wanted to
+        know whether the numbers backed up that feeling, and how much of it was the rule rather than the
+        fog the airport is famous for.
+      </p>
+      <p>
+        The flight data comes from the Bureau of Transportation Statistics, which publishes a record of every
+        domestic flight flown by large U.S. airlines, with when it was scheduled and when it actually arrived.
+        I downloaded every month from January 2024 through September 2026, close to a gigabyte of data, and
+        kept the 1.24 million flights that took off from or landed at SFO, Oakland or San Jose. Oakland and
+        San Jose share SFO's weather but not its new rules, which makes them a useful comparison later on.
+      </p>
+      <p>
+        Weather comes from the Iowa Environmental Mesonet, which archives the hourly observations taken at each
+        airport. I used cloud height and visibility to label every hour as clear or foggy. To check the
+        cleaned data, I compared SFO's monthly on-time rates against published figures. They matched within
+        one percentage point.
+      </p>
+      <details>
+        <summary>How I defined late, delay and fog</summary>
+        <p>
+          A flight is late if it arrives 15 or more minutes after its scheduled time, the standard the
+          Department of Transportation uses. Average delay counts early arrivals as zero, so they do not cancel
+          out late ones. Cancelled and diverted flights are left out of delay figures. Overnight flights count
+          on the day they land.
+        </p>
+        <p>
+          An hour counts as foggy when the cloud ceiling is below 2,500 feet or visibility is under five miles.
+          Those are roughly the conditions in which SFO could never land planes side by side, even before 2026.
+        </p>
+      </details>
+    </section>
+
+    <!-- 3. Visual 1 -->
+    <section class="chapter" id="visual-1">
+      <div class="prose">
+        <p class="section-kicker">Part 1</p>
+        <h2>How often was your flight into SFO late?</h2>
+        <p>
+          Each square below is one day, and darker squares mean more flights into SFO landed at least 15
+          minutes late. The three years are stacked so the same dates line up. The calendar opens on March 30
+          to August 11, when the ban and the runway closure left SFO able to land the fewest planes. The
+          second button shows the weeks after August 12, when staggered approaches raised the limit to 40
+          planes an hour.
+        </p>
+      </div>
+
+      <figure class="chart-card">
+        <div class="chart-controls">
+          <div class="period-buttons" id="period-buttons" role="group" aria-label="Choose dates to compare"></div>
+          <div class="legend">
+            <div class="legend-title">Share of arrivals 15+ minutes late</div>
+            <div id="legend"></div>
+          </div>
+        </div>
+
+        <div id="calendar"></div>
+
+        <div class="comparison">
+          <h3 class="comparison-heading">The 2026 rules against the same dates in earlier years</h3>
+          <table class="summary-table" id="summary-table">
+            <thead></thead>
+          </table>
+        </div>
+
+        <figcaption>
+          Source: Bureau of Transportation Statistics on-time performance data, January 2024 to September 2026.
+          Each square counts scheduled arrivals at SFO on that day. Gray squares have no data yet.
+        </figcaption>
+      </figure>
+
+      <div class="prose takeaways">
+        <h3>What the calendar shows</h3>
+        <p>
+          For the first three months of 2026, nothing looked unusual. About one in five arrivals was late,
+          the same as in 2025. Then, starting March 30, the calendar turns dark almost overnight. From that day
+          until August 11, 46% of arrivals landed 15 or more minutes late, nearly double the 24% on the same
+          dates in 2025.
+        </p>
+        <p>
+          Bad days stopped being rare. During the ban and runway closure, more than half of SFO's arrivals were
+          late on 52 of 135 days. On the same dates in 2025, that happened three times.
+        </p>
+        <p>
+          Relief came slowly. After the FAA allowed staggered approaches on August 12, delays eased, but 39% of
+          arrivals were still late. In each of the two previous years, about 21% were.
+        </p>
+        <p>
+          The 2024 calendar works as an accidental preview. From January 15 to June 30, 2024, SFO closed
+          runway 28L, one of its two landing runways, for construction. With only one of the pair open, it
+          could not land planes side by side then either, and 39% of arrivals were late during the closure.
+          That pattern points at the loss of side-by-side landings. The rest of this story tests that idea by
+          separating out the role of fog.
+        </p>
+      </div>
+    </section>
+
+    <footer class="prose sources">
+      <h2>Sources</h2>
+      <p>
+        Flight data from the
+        <a href="https://www.transtats.bts.gov/">Bureau of Transportation Statistics</a>.
+        Hourly weather from the
+        <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa Environmental Mesonet</a>.
+        The 2024 runway closure is described in an
+        <a href="https://public-inspection.federalregister.gov/2024-10319.pdf">FAA notice in the Federal Register</a>.
+        The 2026 policy timeline comes from reporting by
+        <a href="https://www.sfchronicle.com/travel/article/faa-sfo-landing-restrictions-22162299.php">the San Francisco Chronicle</a>
+        and
+        <a href="https://www.airwaysmag.com/new-post/faa-reduces-sfo-arrival-rate-to-36-per-hour-no-side-by-side-approaches">Airways Magazine</a>.
+      </p>
+    </footer>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="js/colors.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

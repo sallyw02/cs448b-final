@@ -402,6 +402,138 @@ rect.day.dimmed {
   color: var(--muted);
 }
 
+/* ------------------------------------------------------------------ */
+/* Visual 2: same weather, different year                              */
+/* ------------------------------------------------------------------ */
+
+.v2-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.v2-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 8px;
+}
+
+.v2-step-text {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  flex: 1 1 360px;
+}
+
+#v2-step {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+#v2-step[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+.year-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.year-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.year-key .faded {
+  opacity: 0.35;
+}
+
+.year-key .dot-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.axis-title {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-secondary);
+}
+
+.grid line {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.bin-label {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.day-dot {
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.day-dot:hover {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.median-halo {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+.median-line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.median-tick {
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.median-label {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.medians {
+  pointer-events: none;
+}
+
 figcaption {
   font-size: 0.78rem;
   color: var(--muted);

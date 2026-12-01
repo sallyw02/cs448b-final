@@ -6,6 +6,8 @@ Writes each file to data/processed/ and copies it to site/data/.
 Files so far:
     daily_sfo.json   one row per day and Bay Area airport, arrivals only.
                      Used by the calendar heatmap.
+    fog_days.json    one row per SFO day in the ban window, 2025 and 2026, with
+                     late and fog arrival counts. Used by visual 2.
 
 Usage:
     python scripts/build_chart_data.py
@@ -77,6 +79,47 @@ def build_daily(flights):
     return daily
 
 
+def build_fog_days(flights):
+    """One row per day at SFO, Mar 30 to Aug 11 of 2025 and 2026.
+
+    Used by visual 2. The chart groups days by how foggy they were, so the
+    reader can compare 2025 and 2026 days that had the same weather.
+
+    For each day: completed arrivals, arrivals 15+ minutes late, and arrivals
+    that landed in a fog or low-ceiling hour. The page computes
+        late share = late15 / arrivals
+        fog share  = fog_arrivals / arrivals
+
+    The window is the same calendar dates in both years (calendar_window), so
+    2025 is a like-for-like baseline. 2024 is left out on purpose: runway 28L
+    was closed for most of that window (see context_events), so it is not normal.
+    Arrivals in hours with no usable weather report are dropped (a few dozen).
+    """
+    arr = flights[
+        (flights["direction"] == "arrival")
+        & (flights["bay_airport"] == "SFO")
+        & flights["year"].isin([2025, 2026])
+        & (flights["calendar_window"] == "ban_closure_window")
+        & (flights["weather_label"] != "unknown")
+        # Only completed flights have an arrival delay (same rule as build_daily).
+        & (flights["Cancelled"] == 0)
+        & (flights["Diverted"] == 0)
+    ].copy()
+    arr["late15"] = arr["ArrDel15"] == 1
+    arr["fog"] = arr["weather_label"] == "fog/low ceiling"
+
+    days = (
+        arr.groupby("sched_date")
+        .agg(arrivals=("late15", "size"), late15=("late15", "sum"), fog_arrivals=("fog", "sum"))
+        .reset_index()
+        .rename(columns={"sched_date": "date"})
+    )
+    days["date"] = days["date"].dt.strftime("%Y-%m-%d")
+    for col in ["arrivals", "late15", "fog_arrivals"]:
+        days[col] = days[col].astype(int)
+    return days
+
+
 def policy_periods():
     """The 2026 periods, for drawing on the calendar. End dates are inclusive."""
     day = pd.Timedelta(days=1)
@@ -131,6 +174,15 @@ def main():
         # Rows as plain lists, in the order of "columns". About half the size of
         # writing every key on every row.
         "rows": daily.values.tolist(),
+    })
+
+    fog_days = build_fog_days(flights)
+    write_json("fog_days.json", {
+        "description": "SFO completed arrivals per day, Mar 30 to Aug 11 of 2025 and 2026: "
+                       "arrivals, arrivals 15+ minutes late, and arrivals in fog or low clouds.",
+        "fog_definition": f"ceiling below {MIN_CLEAR_CEILING_FT} ft or visibility below {MIN_CLEAR_VISIBILITY_MI} mi",
+        "columns": list(fog_days.columns),
+        "rows": fog_days.values.tolist(),
     })
 
 

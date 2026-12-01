@@ -49,8 +49,8 @@
       </p>
       <p>
         San Francisco has always had a delay problem, mostly because of fog. So this story asks three
-        questions. How much worse did flying into SFO get? How far did the slowdown spread? And how much of
-        it came from the new rule rather than the weather?
+        questions. How much worse did flying into SFO get? How much of it came from the new rule rather than
+        the weather? And how far did the slowdown spread?
       </p>
     </section>
 
@@ -156,6 +156,76 @@
       </div>
     </section>
 
+    <!-- 4. Visual 2 -->
+    <section class="chapter" id="visual-2">
+      <div class="prose">
+        <p class="section-kicker">Part 2</p>
+        <h2>Was it the fog, or the new rule?</h2>
+        <p>
+          SFO's fog is famous, and low clouds have always slowed its arrivals. So it is fair to ask whether
+          2026 was simply a bad year for weather.
+        </p>
+        <p>
+          Before 2026, SFO could land two planes side by side only in clear weather. In fog or low clouds, it
+          already had to land them one at a time. So the 2026 ban changed nothing on foggy days, because SFO
+          was already working that way. It only took something away on clear days.
+        </p>
+        <p>
+          The fairest test is to compare days with the same weather. Each dot below is one day between March
+          30 and August 11, grouped by how much of that day's arrivals landed in fog. Start with 2025, then
+          add 2026.
+        </p>
+      </div>
+
+      <figure class="chart-card">
+        <div class="v2-top">
+          <p class="v2-step-text" id="v2-step-text" aria-live="polite"></p>
+          <button type="button" id="v2-step" aria-pressed="false">Add 2026</button>
+        </div>
+        <div class="year-key">
+          <span><span class="dot-key" id="v2-key-2025"></span>2025</span>
+          <span id="v2-key-2026-item"><span class="dot-key" id="v2-key-2026"></span>2026, same dates</span>
+          <span>Each dot is one day. The line joins the median day in each group.</span>
+        </div>
+
+        <div id="fog-days"></div>
+
+        <figcaption>
+          Source: Bureau of Transportation Statistics on-time data and Iowa Environmental Mesonet weather
+          observations, March 30 to August 11 of 2025 and 2026. An arrival counts as landing in fog or low
+          clouds when SFO's ceiling was below 2,500 feet or visibility was under five miles in the hour it was
+          scheduled to land. Cancelled and diverted flights are left out.
+        </figcaption>
+      </figure>
+
+      <div class="prose takeaways">
+        <h3>What the comparison shows</h3>
+        <p>
+          In 2025, clear skies were an advantage. On a typical day with no fog at all, 20% of arrivals landed
+          late. On a typical day of mostly fog, 30% did. That gap is what side-by-side landings bought SFO.
+        </p>
+        <p>
+          The ban took away the clear-day advantage, so every day ran the way foggy days always had. In 2026,
+          the line is mostly flat. A typical fog-free day saw 49% of its arrivals land late, the same as a
+          typical day of mostly fog.
+        </p>
+        <p>
+          This chart holds the weather constant, but it cannot rule out everything else that changed in 2026.
+          SFO closed runway 1R/19L for repaving a day before the ban took effect. Large U.S. airlines also
+          landed about 4% more flights at SFO than on the same dates in 2025. Both could have added to the
+          delays, and this data cannot fully separate them from the ban.
+        </p>
+        <p>
+          What the chart does support is narrower. Fog did not cause the jump, since 2026 was worse at every
+          level of fog. Of the 47 fog-free days in 2026, 45 were worse than a typical day in 2025. The ban is
+          the only one of these changes that explains why clear days lost their advantage, because it was the
+          only one that applied to clear weather alone. The runway closure and the busier schedule likely added
+          to delays on every kind of day, which would help explain why even 2026's clear days were worse than
+          2025's foggy ones.
+        </p>
+      </div>
+    </section>
+
     <footer class="prose sources">
       <h2>Sources</h2>
       <p>
@@ -179,5 +249,7 @@
   <script src="js/colors.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/fogdays.js"></script>
+  <script src="js/visual2.js"></script>
 </body>
 </html>

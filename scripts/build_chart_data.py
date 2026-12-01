@@ -43,9 +43,18 @@ SITE_DATA_DIR = ROOT / "site" / "data"
 # sliver of its real traffic, so we drop every date after the last full one.
 LAST_FULL_DATE = pd.Timestamp("2026-09-30")
 
-# A city needs at least this many completed flights in each year to appear on
-# the map. 100 keeps 69 cities. 300 would leave only 48.
-MIN_FLIGHTS = 100
+# A city needs at least this many completed flights to SFO in each year to
+# appear on the map. 300 keeps 48 cities. We tried 100 (69 cities) but small
+# airports like Pasco and Bozeman then showed the largest jumps from only
+# about 130 flights, which made the map noisy.
+MIN_FLIGHTS = 300
+
+# The Oakland and San Jose comparison only appears as one small line in the
+# popup, so it uses a lower bar: 200 gives 20 comparison cities, 300 gives 17.
+# We tried 100 (24 cities), but routes with about 100 flights swung wildly,
+# e.g. Chicago O'Hare to OAK/SJC went from 46 to 30 minutes. The pooled
+# result is about the same at every cutoff (SFO about +11 min, OAK/SJC +1.4).
+MIN_COMPARISON_FLIGHTS = 200
 
 
 def build_daily(flights):
@@ -145,9 +154,9 @@ def build_origin_delays(flights):
     something at the origin. Many cities only fly to SFO, so this comparison
     is null for them.
 
-    A city needs MIN_FLIGHTS completed flights in each year, otherwise its
-    average is too noisy to show. The same cutoff applies to the OAK/SJC
-    comparison.
+    A city needs MIN_FLIGHTS completed flights to SFO in each year, otherwise
+    its average is too noisy to show. The OAK/SJC comparison needs
+    MIN_COMPARISON_FLIGHTS in each year.
     """
     arr = flights[
         (flights["direction"] == "arrival")
@@ -163,16 +172,16 @@ def build_origin_delays(flights):
         .agg(flights=("dep_delay", "size"), delay_sum=("dep_delay", "sum"))
     )
 
-    def summarize(group):
+    def summarize(group, cutoff):
         """Flights and average delay per city and year, cities under the cutoff dropped."""
         s = stats.loc[group]
         n = s["flights"].unstack("year")
         total = s["delay_sum"].unstack("year")
-        keep = (n[2025] >= MIN_FLIGHTS) & (n[2026] >= MIN_FLIGHTS)
+        keep = (n[2025] >= cutoff) & (n[2026] >= cutoff)
         return n[keep], total[keep]
 
-    sfo_n, sfo_sum = summarize("SFO")
-    ctl_n, ctl_sum = summarize("OAK_SJC")
+    sfo_n, sfo_sum = summarize("SFO", MIN_FLIGHTS)
+    ctl_n, ctl_sum = summarize("OAK_SJC", MIN_COMPARISON_FLIGHTS)
 
     rows = []
     for code in sorted(sfo_n.index):
@@ -281,6 +290,7 @@ def main():
                        "for flights to SFO, and pooled to OAK and SJC, Mar 30 to Aug 11 of 2025 and 2026. "
                        "oaksjc fields are null where the city has under the minimum flights to OAK/SJC.",
         "min_flights_per_year": MIN_FLIGHTS,
+        "min_comparison_flights_per_year": MIN_COMPARISON_FLIGHTS,
         "summary": summary,
         "airports": origins,
     })

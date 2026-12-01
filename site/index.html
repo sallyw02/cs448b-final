@@ -235,6 +235,97 @@
       </div>
     </section>
 
+    <!-- 5. Visual 3 -->
+    <section class="chapter" id="visual-3">
+      <div class="prose">
+        <p class="section-kicker">Part 3</p>
+        <h2>Who paid for SFO's lost landings?</h2>
+        <p>
+          When SFO cannot take any more arrivals, the FAA keeps SFO-bound planes on the ground where they are.
+          So the cost of the ban did not only land in San Francisco. It showed up as late departures in the
+          cities that send flights there.
+        </p>
+        <p>
+          Each circle below is a city with at least 300 flights to SFO between March 30 and August 11 in both
+          2025 and 2026. Its color shows how much later those flights left in 2026, on average. Rings mark
+          distance from SFO. Zoom in to separate crowded spots, and hover over any city to compare its SFO
+          flights with its flights to Oakland (OAK) and San Jose (SJC), which share SFO's weather but not its
+          new rule.
+        </p>
+      </div>
+
+      <figure class="chart-card">
+        <div class="v3-toolbar">
+          <div class="v3-key">
+            <div class="legend-title">Added departure delay on flights to SFO, 2026 vs. 2025</div>
+            <div class="v3-strip-row">
+              <div class="v3-strip" id="v3-strip" role="group" aria-label="Color steps"></div>
+              <span class="v3-legend-readout" id="v3-legend-readout" aria-live="polite"></span>
+            </div>
+          </div>
+          <span class="v3-ring-note"><span class="v3-ring-key"></span>Also flies to Oakland or San Jose</span>
+          <select id="v3-city-select" aria-label="Find your city"></select>
+        </div>
+
+        <div class="v3-map-wrap">
+          <div id="city-map"></div>
+          <div class="v3-zoom" role="group" aria-label="Zoom the map">
+            <button type="button" id="v3-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="v3-zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="v3-zoom-reset" aria-label="Reset zoom">Reset</button>
+          </div>
+          <p class="v3-hint">Pinch, or hold Ctrl/⌘ and scroll, to zoom. Drag to move.</p>
+
+          <div class="v3-popup" id="v3-popup" role="status" aria-live="polite" hidden>
+            <h3 class="v3-city"></h3>
+            <p class="v3-meta"></p>
+            <p class="v3-big-num"></p>
+            <p class="v3-big-label">average departure delay on flights to SFO, Mar 30 to Aug 11, 2026</p>
+            <p class="v3-big-delta"><span class="v3-big-change"></span><span class="v3-big-was"></span></p>
+            <div class="v3-other">
+              <p class="v3-other-compare">
+                To OAK and SJC: <span class="v3-other-value"></span><br>
+                <span class="v3-other-change"></span><span class="v3-other-was"></span>
+              </p>
+              <p class="v3-other-none">Too few flights to OAK and SJC to compare.</p>
+            </div>
+          </div>
+        </div>
+
+        <figcaption>
+          Source: Bureau of Transportation Statistics on-time data, March 30 to August 11 of 2025 and 2026.
+          Departure delay is measured at the origin airport, with early departures counted as zero. Cancelled
+          flights are left out. Cities need at least 300 flights to SFO in each year to appear, and the Oakland
+          and San Jose comparison needs at least 200 flights a year to those two airports combined.
+        </figcaption>
+      </figure>
+
+      <div class="prose takeaways">
+        <h3>What the map shows</h3>
+        <p>
+          The closer a city was to San Francisco, the more it paid. Weighted by flights, cities within 500 miles
+          of SFO saw their SFO-bound departures leave 15 minutes later than in 2025. For cities more than 2,000
+          miles away, the increase was about two minutes.
+        </p>
+        <p>
+          Burbank shows the pattern most clearly. Its flights to SFO left 13.6 minutes late on average in 2025
+          and 34.1 minutes late in 2026. Its flights to Oakland and San Jose barely changed, going from 10.5 to
+          11.5 minutes. Salt Lake City and Seattle tell the same story. Denver, Honolulu and New York's JFK, all
+          farther away, hardly moved.
+        </p>
+        <p>
+          That comparison is what points at SFO's rule. Across the 20 cities with enough flights to both,
+          departures for SFO got about 12 minutes later while departures for Oakland and San Jose got about one
+          minute later. Same cities, same Bay Area weather, different rules at the destination.
+        </p>
+        <p>
+          Distance is not the whole story. Some of the farther cities, such as Austin, Minneapolis and Chicago
+          O'Hare, still added about 11 minutes, while others on the East Coast and in Hawaii improved. Taken
+          together, the 23 cities east of Denver and in Hawaii added under four minutes.
+        </p>
+      </div>
+    </section>
+
     <footer class="prose sources">
       <h2>Sources</h2>
       <p>
@@ -260,5 +351,8 @@
   <script src="js/main.js"></script>
   <script src="js/fogdays.js"></script>
   <script src="js/visual2.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+  <script src="js/map.js"></script>
+  <script src="js/visual3.js"></script>
 </body>
 </html>

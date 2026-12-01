@@ -12,5 +12,3 @@ data/clean/
 # Personal notes, never committed
 private/
 
-# Claude Code project instructions, kept local only
-CLAUDE.md

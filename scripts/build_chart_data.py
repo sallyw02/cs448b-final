@@ -8,6 +8,8 @@ Files so far:
                      Used by the calendar heatmap.
     fog_days.json    one row per SFO day in the ban window, 2025 and 2026, with
                      late and fog arrival counts. Used by visual 2.
+    origin_delays.json  one row per city sending flights to SFO, with its
+                     departure delay in 2025 and 2026. Used by the map, visual 3.
 
 Usage:
     python scripts/build_chart_data.py
@@ -18,6 +20,8 @@ import shutil
 from pathlib import Path
 
 import pandas as pd
+
+from airports import AIRPORTS, miles_to_sfo
 
 # The policy dates and fog thresholds live in clean_flights.py, so every
 # script and chart uses the same definitions.
@@ -38,6 +42,19 @@ SITE_DATA_DIR = ROOT / "site" / "data"
 # the next day, so a handful of flights show up on Oct 1. That day is only a
 # sliver of its real traffic, so we drop every date after the last full one.
 LAST_FULL_DATE = pd.Timestamp("2026-09-30")
+
+# A city needs at least this many completed flights to SFO in each year to
+# appear on the map. 300 keeps 48 cities. We tried 100 (69 cities) but small
+# airports like Pasco and Bozeman then showed the largest jumps from only
+# about 130 flights, which made the map noisy.
+MIN_FLIGHTS = 300
+
+# The Oakland and San Jose comparison only appears as one small line in the
+# popup, so it uses a lower bar: 200 gives 20 comparison cities, 300 gives 17.
+# We tried 100 (24 cities), but routes with about 100 flights swung wildly,
+# e.g. Chicago O'Hare to OAK/SJC went from 46 to 30 minutes. The pooled
+# result is about the same at every cutoff (SFO about +11 min, OAK/SJC +1.4).
+MIN_COMPARISON_FLIGHTS = 200
 
 
 def build_daily(flights):
@@ -120,6 +137,88 @@ def build_fog_days(flights):
     return days
 
 
+def build_origin_delays(flights):
+    """One row per city sending flights to SFO, for the map (visual 3).
+
+    The question is who absorbed SFO's lost landing slots. When SFO cannot
+    take enough arrivals, flights wait on the ground at their origin, so we
+    measure departure delay at the origin (DepDelay), as CLAUDE.md says.
+
+    Window: Mar 30 to Aug 11 of 2025 and 2026, the same dates as visual 2.
+    Cancelled flights have no departure delay and are dropped. Early
+    departures count as 0 minutes so they do not cancel out late ones.
+
+    For each city we also pool its flights to Oakland and San Jose. Those
+    share SFO's weather but not its landing rule, so if a city's SFO flights
+    got later and its OAK/SJC flights did not, the cause is SFO's rule, not
+    something at the origin. Many cities only fly to SFO, so this comparison
+    is null for them.
+
+    A city needs MIN_FLIGHTS completed flights to SFO in each year, otherwise
+    its average is too noisy to show. The OAK/SJC comparison needs
+    MIN_COMPARISON_FLIGHTS in each year.
+    """
+    arr = flights[
+        (flights["direction"] == "arrival")
+        & (flights["calendar_window"] == "ban_closure_window")
+        & flights["year"].isin([2025, 2026])
+        & (flights["Cancelled"] == 0)
+    ].copy()
+    arr["dep_delay"] = arr["DepDelay"].clip(lower=0)
+    arr["dest_group"] = arr["bay_airport"].where(arr["bay_airport"] == "SFO", "OAK_SJC")
+
+    stats = (
+        arr.groupby(["dest_group", "Origin", "year"])
+        .agg(flights=("dep_delay", "size"), delay_sum=("dep_delay", "sum"))
+    )
+
+    def summarize(group, cutoff):
+        """Flights and average delay per city and year, cities under the cutoff dropped."""
+        s = stats.loc[group]
+        n = s["flights"].unstack("year")
+        total = s["delay_sum"].unstack("year")
+        keep = (n[2025] >= cutoff) & (n[2026] >= cutoff)
+        return n[keep], total[keep]
+
+    sfo_n, sfo_sum = summarize("SFO", MIN_FLIGHTS)
+    ctl_n, ctl_sum = summarize("OAK_SJC", MIN_COMPARISON_FLIGHTS)
+
+    rows = []
+    for code in sorted(sfo_n.index):
+        city, lat, lon = AIRPORTS[code]
+        row = {
+            "code": code, "city": city, "lat": lat, "lon": lon,
+            "miles": round(miles_to_sfo(code)),
+            "sfo_flights_2025": int(sfo_n.loc[code, 2025]),
+            "sfo_flights_2026": int(sfo_n.loc[code, 2026]),
+            "sfo_delay_2025": round(sfo_sum.loc[code, 2025] / sfo_n.loc[code, 2025], 1),
+            "sfo_delay_2026": round(sfo_sum.loc[code, 2026] / sfo_n.loc[code, 2026], 1),
+            "oaksjc_flights_2025": None, "oaksjc_flights_2026": None,
+            "oaksjc_delay_2025": None, "oaksjc_delay_2026": None,
+        }
+        if code in ctl_n.index:
+            for y in (2025, 2026):
+                row[f"oaksjc_flights_{y}"] = int(ctl_n.loc[code, y])
+                row[f"oaksjc_delay_{y}"] = round(ctl_sum.loc[code, y] / ctl_n.loc[code, y], 1)
+        rows.append(row)
+
+    # Headline numbers for the line above the map. Pooled over flights, not
+    # averaged over cities, so a busy route counts more than a small one.
+    def pooled_change(n, total, codes):
+        return round(total.loc[codes, 2026].sum() / n.loc[codes, 2026].sum()
+                     - total.loc[codes, 2025].sum() / n.loc[codes, 2025].sum(), 1)
+
+    paired = sorted(set(sfo_n.index) & set(ctl_n.index))
+    summary = {
+        "cities_mapped": len(rows),
+        "cities_with_comparison": len(paired),
+        "sfo_change_all_cities": pooled_change(sfo_n, sfo_sum, sorted(sfo_n.index)),
+        "sfo_change_paired_cities": pooled_change(sfo_n, sfo_sum, paired),
+        "oaksjc_change_paired_cities": pooled_change(ctl_n, ctl_sum, paired),
+    }
+    return rows, summary
+
+
 def policy_periods():
     """The 2026 periods, for drawing on the calendar. End dates are inclusive."""
     day = pd.Timedelta(days=1)
@@ -183,6 +282,17 @@ def main():
         "fog_definition": f"ceiling below {MIN_CLEAR_CEILING_FT} ft or visibility below {MIN_CLEAR_VISIBILITY_MI} mi",
         "columns": list(fog_days.columns),
         "rows": fog_days.values.tolist(),
+    })
+
+    origins, summary = build_origin_delays(flights)
+    write_json("origin_delays.json", {
+        "description": "Average departure delay (minutes, early departures as 0) at each origin "
+                       "for flights to SFO, and pooled to OAK and SJC, Mar 30 to Aug 11 of 2025 and 2026. "
+                       "oaksjc fields are null where the city has under the minimum flights to OAK/SJC.",
+        "min_flights_per_year": MIN_FLIGHTS,
+        "min_comparison_flights_per_year": MIN_COMPARISON_FLIGHTS,
+        "summary": summary,
+        "airports": origins,
     })
 
 

@@ -611,7 +611,7 @@ rect.day.dimmed {
   fill: var(--ink);
   paint-order: stroke;
   stroke: var(--surface);
-  stroke-width: 4px;
+  stroke-width: 3.5px;
   stroke-linejoin: round;
 }
 
@@ -678,5 +678,344 @@ figcaption {
   .big-stat {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Visual 3: who paid (map)                                            */
+/* ------------------------------------------------------------------ */
+
+/* One row above the map: color strip, ring note, city menu. */
+.v3-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 24px;
+  margin-bottom: 10px;
+}
+
+.v3-key {
+  margin-right: auto;
+}
+
+.v3-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.v3-strip {
+  display: flex;
+  gap: 2px;
+}
+
+/* Each color step is a button so it can be hovered or focused with the keyboard. */
+.v3-strip-step {
+  width: 30px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  cursor: default;
+}
+
+.v3-strip-step:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.v3-strip-step:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.v3-strip-step:hover,
+.v3-strip-step:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.v3-legend-readout {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  min-width: 190px;
+}
+
+.v3-ring-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.v3-ring-key {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+}
+
+#v3-city-select {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 5px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* The map and everything floating on it (zoom buttons, popup). */
+.v3-map-wrap {
+  position: relative;
+}
+
+.map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: grab;
+  /* Let a one-finger swipe scroll the page on phones. Pinch still zooms the map. */
+  touch-action: pan-y !important;
+}
+
+.map-svg:active {
+  cursor: grabbing;
+}
+
+/* Over a city, show a pointer so readers know they can click it. */
+#city-map.is-over-city .map-svg {
+  cursor: pointer;
+}
+
+.states path {
+  fill: #e6e3dc;
+}
+
+/* Lines keep their width while zooming. */
+.state-borders,
+.rings path {
+  vector-effect: non-scaling-stroke;
+}
+
+.state-borders {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.rings path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.ring-label,
+.city-label,
+.sfo-mark text {
+  font-family: var(--sans);
+  font-size: 13px;
+  fill: var(--ink-secondary);
+  /* A paper-colored outline keeps text readable over circles and borders. */
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.ring-label {
+  fill: var(--muted);
+  stroke-width: 0;
+}
+
+.city-label {
+  fill: var(--ink);
+  font-weight: 500;
+}
+
+.city-label.is-selected {
+  font-weight: 700;
+}
+
+.sfo-mark rect {
+  fill: var(--ink);
+}
+
+.sfo-mark text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.city-dot {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+
+.compare-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.select-ring {
+  fill: none;
+  stroke: var(--accent-dark);
+  stroke-width: 2.5;
+  opacity: 0;
+}
+
+.city.is-selected .select-ring {
+  opacity: 1;
+}
+
+/* While the reader hovers one color step, other cities fade back. */
+.city,
+.city-label {
+  transition: opacity 0.15s;
+}
+
+.city.is-dimmed,
+.city-label.is-dimmed {
+  opacity: 0.12;
+}
+
+.v3-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v3-zoom button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.v3-zoom #v3-zoom-reset {
+  font-size: 0.72rem;
+}
+
+.v3-zoom button:hover {
+  background: var(--paper);
+}
+
+.v3-hint {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Details popup, shown only after a click. */
+.v3-popup {
+  position: absolute;
+  /* Let the pointer pass through, so the popup never blocks a circle under it. */
+  pointer-events: none;
+  width: 250px;
+  padding: 12px 14px 10px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(20, 32, 46, 0.16);
+  z-index: 5;
+}
+
+.v3-popup[hidden] {
+  display: none;
+}
+
+.v3-city {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.v3-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.v3-big-num {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 10px 0 0;
+}
+
+.v3-big-label {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+  margin: 2px 0 6px;
+}
+
+.v3-big-delta {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.v3-big-change,
+.v3-other-change {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Red when delays grew, green when they shrank. Both are dark enough to read as text. */
+.is-up {
+  color: var(--accent-dark) !important;
+}
+
+.is-down {
+  color: #1d7a52 !important;
+}
+
+/* The Oakland and San Jose comparison: same pattern, a step smaller. */
+.v3-other {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.v3-other p {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.v3-other p[hidden] {
+  display: none;
+}
+
+.v3-other-value {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .v3-hint {
+    position: static;
+    margin-top: 6px;
+  }
+  .v3-popup {
+    width: 220px;
   }
 }

@@ -199,7 +199,9 @@ const COMPARE_YEAR_COLOR = { 2025: COLORS.priorYear, 2024: "#c9cdd3" };
 
 function buildComparison() {
   const years = YEARS.map((y) => y.year).reverse(); // 2026, 2025, 2024
-  const periods = raw2026Periods().map((p) => {
+  // Only the ban + closure period for now. Showing the staggered-approach
+  // period too made the panel cluttered. Remove .slice(0, 1) to bring it back.
+  const periods = raw2026Periods().slice(0, 1).map((p) => {
     const selection = { start: p.start.slice(5), end: p.end.slice(5) };
     return { ...p, selection, stats: new Map(years.map((y) => [y, rangeStats(y, selection)])) };
   });
@@ -251,7 +253,7 @@ function setComparisonOpen(open) {
   d3.select("#comparison-toggle").attr("aria-expanded", open);
   d3.select("#comparison-toggle-text").text(open
     ? "Hide the details"
-    : "Show the details: 2026 vs. the same dates in 2025 and 2024");
+    : "See the changes in detail");
   d3.select("#comparison-panel").property("hidden", !open);
   // Grow the bars from zero each time the panel opens, a few at a time.
   d3.selectAll("#comparison-grid .bar-fill")
@@ -264,15 +266,12 @@ function setComparisonOpen(open) {
     .style("width", (d) => (open ? `${d.width}%` : "0%"));
 }
 
-// Highlight the column for whichever 2026 period is selected on the calendar.
-// With "Whole year" or a 2024 bar selected, neither column is highlighted.
+// Highlight the column when its period is the one selected on the calendar.
+// (With only one column shown, nothing is dimmed.)
 function syncComparison() {
   const current = (p) => sameSelection(p.selection, state.selection);
-  const any = raw2026Periods().some((p) => sameSelection(
-    { start: p.start.slice(5), end: p.end.slice(5) }, state.selection));
   d3.select("#comparison-grid").selectAll("div.compare-col")
-    .classed("is-current", current)
-    .classed("is-dimmed", (p) => any && !current(p));
+    .classed("is-current", current);
 }
 
 // ---------------------------------------------------------------------------

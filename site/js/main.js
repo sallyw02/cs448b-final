@@ -51,7 +51,7 @@ d3.json("data/daily_sfo.json").then((raw) => {
     onSelect: (selection) => { state.selection = selection; update(); },
   });
   buildPeriodButtons();
-  renderSummaryTable(); // fixed numbers, drawn once
+  buildComparison(); // fixed numbers, drawn once, hidden until the reader opens them
   update();
 });
 
@@ -107,6 +107,7 @@ function update() {
   });
   renderLegend(colorScale);
   syncPeriodButtons();
+  syncComparison();
 }
 
 function buildPeriodButtons() {
@@ -139,11 +140,15 @@ function raw2026Periods() {
   return data.periods.filter((p) => p.id === "ban_closure" || p.id === "staggered");
 }
 
+// Two selections match if both are "whole year" (null) or have the same dates.
+function sameSelection(a, b) {
+  return (a === null && b === null) || Boolean(a && b && a.start === b.start && a.end === b.end);
+}
+
 function syncPeriodButtons() {
-  const same = (a, b) => (a === null && b === null) || (a && b && a.start === b.start && a.end === b.end);
   d3.select("#period-buttons").selectAll("button")
-    .classed("active", (p) => same(p.selection, state.selection))
-    .attr("aria-pressed", (p) => same(p.selection, state.selection));
+    .classed("active", (p) => sameSelection(p.selection, state.selection))
+    .attr("aria-pressed", (p) => sameSelection(p.selection, state.selection));
 }
 
 function renderLegend(colorScale) {
@@ -174,48 +179,100 @@ function renderLegend(colorScale) {
     .text((v) => (v === LATE_MAX ? "60%+" : `${v}%`));
 }
 
-// The summary table under the calendar. It compares the two 2026 periods with
-// the same dates in 2025 and 2024. It is drawn once and does not react to the
-// calendar, so the headline numbers stay put while the reader explores.
-function renderSummaryTable() {
-  const pct = (v) => `${Math.round(v)}%`;
-  const measures = [
-    { label: "Arrivals 15+ minutes late", fmt: (s) => pct(s.late) },
-    { label: "Average delay per arrival", fmt: (s) => `${Math.round(s.avgDelay)} min` },
-    { label: "Days when most arrivals were late", fmt: (s) => `${s.badDays} of ${s.days}` },
-  ];
-  const yearsNewestFirst = YEARS.map((y) => y.year).reverse(); // 2026, 2025, 2024
+// The comparison panel under the calendar, closed by default. It compares the
+// two 2026 periods with the same dates in 2025 and 2024, as small bars.
+// The numbers are fixed. Only two things move: the bars grow in when the
+// reader opens the panel, and the column for the period selected on the
+// calendar is highlighted (see syncComparison).
+const COMPARE_MEASURES = [
+  { id: "late", label: "Arrivals 15+ minutes late",
+    value: (s) => s.late, fmt: (s) => `${Math.round(s.late)}%` },
+  { id: "delay", label: "Average delay per arrival",
+    value: (s) => s.avgDelay, fmt: (s) => `${Math.round(s.avgDelay)} min` },
+  { id: "bad", label: "Days when most arrivals were late",
+    value: (s) => s.badDays, fmt: (s) => `${s.badDays} of ${s.days}` },
+];
 
-  const table = d3.select("#summary-table");
-  const headRow = table.select("thead").selectAll("tr").data([null]).join("tr");
-  headRow.selectAll("th").data(["", ...yearsNewestFirst]).join("th")
-    .attr("scope", "col")
-    .classed("highlight", (y) => y === 2026)
-    .text((y) => y);
+// 2026 bars use the period color. 2024 is lighter than 2025 because it was
+// not a normal year (runway 28L closed), which the note under the panel says.
+const COMPARE_YEAR_COLOR = { 2025: COLORS.priorYear, 2024: "#c9cdd3" };
 
-  // One group of rows per 2026 period: a heading row, then one row per measure.
-  const groups = table.selectAll("tbody").data(raw2026Periods()).join("tbody");
-  groups.each(function (p) {
-    const sel = { start: p.start.slice(5), end: p.end.slice(5) };
-    const stats = new Map(yearsNewestFirst.map((y) => [y, rangeStats(y, sel)]));
-    const tbody = d3.select(this);
-    tbody.selectAll("*").remove();
-
-    const head = tbody.append("tr").attr("class", "period-row")
-      .append("th").attr("scope", "colgroup").attr("colspan", yearsNewestFirst.length + 1);
-    head.append("span").attr("class", "chip-swatch").style("background", COLORS.periods[p.id]);
-    head.append("span").text(p.label);
-    head.append("span").attr("class", "period-dates")
-      .text(`${fmtNice(parse(p.start))} to ${fmtNice(parse(p.end))}`);
-
-    for (const m of measures) {
-      const row = tbody.append("tr");
-      row.append("th").attr("scope", "row").text(m.label);
-      for (const y of yearsNewestFirst) {
-        row.append("td").classed("highlight", y === 2026).text(m.fmt(stats.get(y)));
-      }
-    }
+function buildComparison() {
+  const years = YEARS.map((y) => y.year).reverse(); // 2026, 2025, 2024
+  const periods = raw2026Periods().map((p) => {
+    const selection = { start: p.start.slice(5), end: p.end.slice(5) };
+    return { ...p, selection, stats: new Map(years.map((y) => [y, rangeStats(y, selection)])) };
   });
+
+  // One scale per measure, shared by both columns, so bar lengths compare fairly.
+  const maxOf = new Map(COMPARE_MEASURES.map((m) => [
+    m.id, d3.max(periods.flatMap((p) => years.map((y) => m.value(p.stats.get(y))))),
+  ]));
+
+  const col = d3.select("#comparison-grid").selectAll("div.compare-col").data(periods).join("div")
+    .attr("class", "compare-col");
+
+  const head = col.append("div").attr("class", "compare-head");
+  head.append("span").attr("class", "chip-swatch").style("background", (p) => COLORS.periods[p.id]);
+  head.append("span").attr("class", "compare-title").text((p) => p.label);
+  head.append("span").attr("class", "compare-dates")
+    .text((p) => `${fmtNice(parse(p.start))} to ${fmtNice(parse(p.end))}`);
+
+  const measure = col.selectAll("div.compare-measure")
+    .data((p) => COMPARE_MEASURES.map((m) => ({ p, m })))
+    .join("div").attr("class", "compare-measure");
+  measure.append("div").attr("class", "compare-label").text(({ m }) => m.label);
+
+  const row = measure.selectAll("div.bar-row")
+    .data(({ p, m }) => years.map((year) => {
+      const s = p.stats.get(year);
+      return {
+        year,
+        text: m.fmt(s),
+        width: (100 * m.value(s)) / maxOf.get(m.id),
+        color: year === 2026 ? COLORS.periods[p.id] : COMPARE_YEAR_COLOR[year],
+      };
+    }))
+    .join("div").attr("class", "bar-row")
+    .classed("is-2026", (d) => d.year === 2026);
+  row.append("span").attr("class", "bar-year").text((d) => d.year);
+  row.append("div").attr("class", "bar-track")
+    .append("div").attr("class", "bar-fill")
+    .style("background", (d) => d.color)
+    .style("width", "0%");
+  row.append("span").attr("class", "bar-value").text((d) => d.text);
+
+  d3.select("#comparison-toggle").on("click", function () {
+    setComparisonOpen(this.getAttribute("aria-expanded") !== "true");
+  });
+}
+
+function setComparisonOpen(open) {
+  d3.select("#comparison-toggle").attr("aria-expanded", open);
+  d3.select("#comparison-toggle-text").text(open
+    ? "Hide the details"
+    : "Show the details: 2026 vs. the same dates in 2025 and 2024");
+  d3.select("#comparison-panel").property("hidden", !open);
+  // Grow the bars from zero each time the panel opens, a few at a time.
+  d3.selectAll("#comparison-grid .bar-fill")
+    .interrupt()
+    .style("width", "0%")
+    .transition()
+    .delay((d, i) => (open ? 120 + i * 25 : 0))
+    .duration(open ? 600 : 0)
+    .ease(d3.easeCubicOut)
+    .style("width", (d) => (open ? `${d.width}%` : "0%"));
+}
+
+// Highlight the column for whichever 2026 period is selected on the calendar.
+// With "Whole year" or a 2024 bar selected, neither column is highlighted.
+function syncComparison() {
+  const current = (p) => sameSelection(p.selection, state.selection);
+  const any = raw2026Periods().some((p) => sameSelection(
+    { start: p.start.slice(5), end: p.end.slice(5) }, state.selection));
+  d3.select("#comparison-grid").selectAll("div.compare-col")
+    .classed("is-current", current)
+    .classed("is-dimmed", (p) => any && !current(p));
 }
 
 // ---------------------------------------------------------------------------

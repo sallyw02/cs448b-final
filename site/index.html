@@ -117,11 +117,20 @@
 
         <div id="calendar"></div>
 
+        <!-- Extra numbers, closed by default so the calendar stays the focus. -->
         <div class="comparison">
-          <h3 class="comparison-heading">The 2026 rules against the same dates in earlier years</h3>
-          <table class="summary-table" id="summary-table">
-            <thead></thead>
-          </table>
+          <button type="button" class="comparison-toggle" id="comparison-toggle"
+                  aria-expanded="false" aria-controls="comparison-panel">
+            <span class="toggle-icon" aria-hidden="true"></span>
+            <span id="comparison-toggle-text">Show the details: 2026 vs. the same dates in 2025 and 2024</span>
+          </button>
+          <div class="comparison-panel" id="comparison-panel" hidden>
+            <h3 class="comparison-heading">How 2026 compares with the same dates in earlier years</h3>
+            <div class="comparison-grid" id="comparison-grid"></div>
+            <p class="comparison-note">
+              2024 was not a normal year either. SFO closed runway 28L from January 15 to June 30, 2024.
+            </p>
+          </div>
         </div>
 
         <figcaption>

@@ -335,71 +335,156 @@ rect.day.dimmed {
   text-decoration: underline;
 }
 
-/* Comparison panel */
+/* Comparison panel: closed by default, opened with a toggle. */
 .comparison {
   border-top: 1px solid var(--rule);
   margin-top: 8px;
-  padding-top: 20px;
+  padding-top: 12px;
+}
+
+.comparison-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 7px 16px 7px 12px;
+  cursor: pointer;
+}
+
+.comparison-toggle:hover {
+  border-color: var(--ink-secondary);
+}
+
+/* A plus sign that turns into a minus when the panel is open. */
+.toggle-icon {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+.toggle-icon::before,
+.toggle-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 12px;
+  height: 2px;
+  background: var(--ink);
+  transition: transform 200ms ease;
+}
+
+.toggle-icon::after {
+  transform: rotate(90deg);
+}
+
+.comparison-toggle[aria-expanded="true"] .toggle-icon::after {
+  transform: rotate(0deg);
+}
+
+.comparison-panel {
+  margin-top: 16px;
 }
 
 .comparison-heading {
   font-size: 1.1rem;
-  margin-bottom: 6px;
+  margin: 0 0 8px;
 }
 
-/* Summary table: 2026 column in bold ink, earlier years in muted gray. */
-.summary-table {
-  width: 100%;
-  max-width: 720px;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px 32px;
 }
 
-.summary-table th,
-.summary-table td {
-  padding: 7px 12px;
-  text-align: right;
-  border-bottom: 1px solid var(--rule);
+.compare-col {
+  padding: 14px 16px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: opacity 250ms, border-color 250ms, background 250ms;
 }
 
-.summary-table th[scope="row"] {
-  text-align: left;
-  font-weight: 400;
+/* The column for the period selected on the calendar. */
+.compare-col.is-current {
+  border-color: var(--rule);
+  background: #f6f4ef;
+}
+
+.compare-col.is-dimmed {
+  opacity: 0.5;
+}
+
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 10px;
+}
+
+.compare-head .chip-swatch {
+  grid-row: auto;
+}
+
+.compare-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.compare-dates {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.compare-measure {
+  margin-bottom: 14px;
+}
+
+.compare-label {
+  font-size: 0.82rem;
   color: var(--ink-secondary);
-  padding-left: 0;
+  margin-bottom: 4px;
 }
 
-.summary-table thead th {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 1.05rem;
+.bar-row {
+  display: grid;
+  grid-template-columns: 38px 1fr 74px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
-  border-bottom: 2px solid var(--ink);
+  line-height: 1.5;
 }
 
-.summary-table td {
-  color: var(--muted);
-}
-
-.summary-table .highlight {
+.bar-row.is-2026 {
   color: var(--ink);
   font-weight: 600;
 }
 
-.summary-table .period-row th {
-  text-align: left;
-  padding: 18px 0 6px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.bar-track {
+  height: 10px;
 }
 
-.summary-table .period-dates {
-  font-weight: 400;
+.bar-fill {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+
+.bar-row.is-2026 .bar-track {
+  height: 14px;
+}
+
+.comparison-note {
   font-size: 0.8rem;
   color: var(--muted);
+  margin: 4px 0 0;
 }
 
 figcaption {

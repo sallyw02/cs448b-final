@@ -100,13 +100,17 @@
         <p>
           Each square below is one day, and darker squares mean more flights into SFO landed at least 15
           minutes late. The three years are stacked so the same dates line up. The calendar opens on March 30
-          to August 11, when the ban and the runway closure left SFO able to land the fewest planes. The
-          second button shows the weeks after August 12, when staggered approaches raised the limit to 40
-          planes an hour.
+          to August 11, when the ban and the runway closure left SFO able to land the fewest planes. From
+          August 12, staggered approaches raised the limit to 40 planes an hour.
         </p>
       </div>
 
       <figure class="chart-card">
+        <!-- Replays the guided tour of this chart (see js/tour.js). -->
+        <button type="button" class="tour-button" id="v1-tour-button">
+          <span class="tour-button-icon" aria-hidden="true">?</span> How to use this chart
+        </button>
+
         <div class="chart-controls">
           <div class="period-buttons" id="period-buttons" role="group" aria-label="Choose dates to compare"></div>
           <div class="legend">
@@ -122,11 +126,16 @@
           <button type="button" class="comparison-toggle" id="comparison-toggle"
                   aria-expanded="false" aria-controls="comparison-panel">
             <span class="toggle-icon" aria-hidden="true"></span>
-            <span id="comparison-toggle-text">See the changes in detail</span>
+            <span id="comparison-toggle-text">See the changes in detail for</span>
+            <span class="toggle-period">
+              <span class="chip-swatch" id="comparison-toggle-swatch"></span>
+              <span id="comparison-toggle-period"></span>
+            </span>
           </button>
           <div class="comparison-panel" id="comparison-panel" hidden>
             <h3 class="comparison-heading">The changes in detail</h3>
             <div class="comparison-grid" id="comparison-grid"></div>
+            <p class="comparison-note" id="comparison-data-note" hidden></p>
             <p class="comparison-note">
               2024 was not a normal year either. SFO closed runway 28L from January 15 to June 30, 2024.
             </p>
@@ -141,8 +150,8 @@
       <div class="prose takeaways">
         <h3>What the calendar shows</h3>
         <p>
-          For the first three months of 2026, nothing looked unusual. About one in five arrivals was late,
-          the same as in 2025. Then, starting March 30, the calendar turns dark almost overnight. From that day
+          For the first three months of 2026, nothing looked unusual. Pick your own dates from January 1 to
+          March 29 and about one in five arrivals was late, the same as in 2025. Then, starting March 30, the calendar turns dark almost overnight. From that day
           until August 11, 46% of arrivals landed 15 or more minutes late, nearly double the 24% on the same
           dates in 2025.
         </p>
@@ -180,20 +189,27 @@
         </p>
         <p>
           The fairest test is to compare days with the same weather. Each dot below is one day between March
-          30 and August 11, grouped by how much of that day's arrivals landed in fog. Start with 2025, then
-          add 2026.
+          30 and August 11, grouped by how much of that day's arrivals landed in fog. The chart starts with
+          every 2025 day. Click a column to add the 2026 days with the same weather.
         </p>
       </div>
 
       <figure class="chart-card">
+        <!-- Replays the guided tour of this chart (see js/tour.js). -->
+        <button type="button" class="tour-button" id="v2-tour-button">
+          <span class="tour-button-icon" aria-hidden="true">?</span> How to use this chart
+        </button>
+
         <div class="v2-top">
-          <p class="v2-step-text" id="v2-step-text" aria-live="polite"></p>
-          <button type="button" id="v2-step" aria-pressed="false">Add 2026</button>
-        </div>
-        <div class="year-key">
-          <span><span class="dot-key" id="v2-key-2025"></span>2025</span>
-          <span id="v2-key-2026-item"><span class="dot-key" id="v2-key-2026"></span>2026, same dates</span>
-          <span>Each dot is one day. The line joins the median day in each group.</span>
+          <div class="year-key">
+            <span><span class="dot-key" id="v2-key-2025"></span>2025</span>
+            <span id="v2-key-2026-item"><span class="dot-key" id="v2-key-2026"></span>2026, same dates</span>
+            <span>Each dot is one day. The line joins the median day in each group.</span>
+          </div>
+          <div class="v2-buttons" id="v2-buttons">
+            <button type="button" id="v2-show-all">Show all 2026</button>
+            <button type="button" id="v2-reset">Reset to 2025 only</button>
+          </div>
         </div>
 
         <div id="fog-days"></div>
@@ -243,30 +259,45 @@
           cities that send flights there.
         </p>
         <p>
-          Each circle below is a city with at least 300 flights to SFO between March 30 and August 11 in both
-          2025 and 2026. Its color shows how much later those flights left in 2026, on average. Rings mark
-          distance from SFO. Zoom in to separate crowded spots, and hover over any city to compare its SFO
-          flights with its flights to Oakland (OAK) and San Jose (SJC), which share SFO's weather but not its
-          new rule.
+          Each circle below is a city that sends flights to SFO. Its color shows how much later those flights
+          left between March 30 and August 11, 2026, compared with the same dates in 2025. Rings mark distance
+          from SFO. Many cities also fly to Oakland (OAK) and San Jose (SJC), which share SFO's weather but not
+          its new rule, so their flights there make a useful comparison.
+        </p>
+        <p>
+          The map only shows cities with at least 300 flights to SFO in each year, about two a day. With a
+          lower bar, small airports such as Pasco and Bozeman topped the map with jumps based on only about
+          130 flights, where a few bad days could swing the average.
         </p>
       </div>
 
       <figure class="chart-card">
+        <!-- Replays the guided tour of this chart (see js/tour.js). -->
+        <button type="button" class="tour-button" id="v3-tour-button">
+          <span class="tour-button-icon" aria-hidden="true">?</span> How to use this chart
+        </button>
+
         <div class="v3-toolbar">
-          <div class="v3-key">
+          <div class="v3-key" id="v3-key">
             <div class="legend-title">Added departure delay on flights to SFO, 2026 vs. 2025</div>
             <div class="v3-strip-row">
-              <div class="v3-strip" id="v3-strip" role="group" aria-label="Color steps"></div>
+              <span class="v3-strip-end">Least</span>
+              <div class="v3-strip" id="v3-strip" role="group" aria-label="Color steps, from least to most added delay"></div>
+              <span class="v3-strip-end">Most</span>
               <span class="v3-legend-readout" id="v3-legend-readout" aria-live="polite"></span>
             </div>
           </div>
-          <span class="v3-ring-note"><span class="v3-ring-key"></span>Also flies to Oakland or San Jose</span>
+          <!-- Toggle: keep only cities with an Oakland and San Jose comparison.
+               Its ring icon matches the ring drawn around those cities. -->
+          <button type="button" class="v3-ring-note" id="v3-oaksjc" aria-pressed="false">
+            <span class="v3-ring-key"></span>Only cities that also fly to OAK and SJC
+          </button>
           <select id="v3-city-select" aria-label="Find your city"></select>
         </div>
 
         <div class="v3-map-wrap">
           <div id="city-map"></div>
-          <div class="v3-zoom" role="group" aria-label="Zoom the map">
+          <div class="v3-zoom" id="v3-zoom" role="group" aria-label="Zoom the map">
             <button type="button" id="v3-zoom-in" aria-label="Zoom in">+</button>
             <button type="button" id="v3-zoom-out" aria-label="Zoom out">−</button>
             <button type="button" id="v3-zoom-reset" aria-label="Reset zoom">Reset</button>
@@ -370,6 +401,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="js/colors.js"></script>
+  <script src="js/tour.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/main.js"></script>
   <script src="js/fogdays.js"></script>

@@ -100,13 +100,17 @@
         <p>
           Each square below is one day, and darker squares mean more flights into SFO landed at least 15
           minutes late. The three years are stacked so the same dates line up. The calendar opens on March 30
-          to August 11, when the ban and the runway closure left SFO able to land the fewest planes. The
-          second button shows the weeks after August 12, when staggered approaches raised the limit to 40
-          planes an hour.
+          to August 11, when the ban and the runway closure left SFO able to land the fewest planes. From
+          August 12, staggered approaches raised the limit to 40 planes an hour.
         </p>
       </div>
 
       <figure class="chart-card">
+        <!-- Replays the guided tour of this chart (see js/tour.js). -->
+        <button type="button" class="tour-button" id="v1-tour-button">
+          <span class="tour-button-icon" aria-hidden="true">?</span> How to use this chart
+        </button>
+
         <div class="chart-controls">
           <div class="period-buttons" id="period-buttons" role="group" aria-label="Choose dates to compare"></div>
           <div class="legend">
@@ -122,11 +126,16 @@
           <button type="button" class="comparison-toggle" id="comparison-toggle"
                   aria-expanded="false" aria-controls="comparison-panel">
             <span class="toggle-icon" aria-hidden="true"></span>
-            <span id="comparison-toggle-text">See the changes in detail</span>
+            <span id="comparison-toggle-text">See the changes in detail for</span>
+            <span class="toggle-period">
+              <span class="chip-swatch" id="comparison-toggle-swatch"></span>
+              <span id="comparison-toggle-period"></span>
+            </span>
           </button>
           <div class="comparison-panel" id="comparison-panel" hidden>
             <h3 class="comparison-heading">The changes in detail</h3>
             <div class="comparison-grid" id="comparison-grid"></div>
+            <p class="comparison-note" id="comparison-data-note" hidden></p>
             <p class="comparison-note">
               2024 was not a normal year either. SFO closed runway 28L from January 15 to June 30, 2024.
             </p>
@@ -141,8 +150,8 @@
       <div class="prose takeaways">
         <h3>What the calendar shows</h3>
         <p>
-          For the first three months of 2026, nothing looked unusual. About one in five arrivals was late,
-          the same as in 2025. Then, starting March 30, the calendar turns dark almost overnight. From that day
+          For the first three months of 2026, nothing looked unusual. Pick your own dates from January 1 to
+          March 29 and about one in five arrivals was late, the same as in 2025. Then, starting March 30, the calendar turns dark almost overnight. From that day
           until August 11, 46% of arrivals landed 15 or more minutes late, nearly double the 24% on the same
           dates in 2025.
         </p>
@@ -370,6 +379,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="js/colors.js"></script>
+  <script src="js/tour.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/main.js"></script>
   <script src="js/fogdays.js"></script>

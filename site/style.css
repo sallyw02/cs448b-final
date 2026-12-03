@@ -335,6 +335,44 @@ rect.day.dimmed {
   text-decoration: underline;
 }
 
+/* Range handles for "Pick your own dates". */
+.handle {
+  cursor: ew-resize;
+}
+
+.handle-line {
+  stroke: var(--navy);
+  stroke-width: 2;
+}
+
+.handle-grip {
+  fill: var(--navy);
+}
+
+.handle-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.calendar-svg.is-dragging {
+  cursor: ew-resize;
+}
+
+/* The details button names the selection it opens. */
+.toggle-period {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.toggle-period .chip-swatch {
+  grid-row: auto;
+}
+
 /* Comparison panel: closed by default, opened with a toggle. */
 .comparison {
   border-top: 1px solid var(--rule);
@@ -1031,4 +1069,140 @@ figcaption {
   .v3-popup {
     width: 220px;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Guided tour (js/tour.js)                                            */
+/* ------------------------------------------------------------------ */
+
+/* Sits on its own row at the top right of the card. */
+.tour-button {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 6px;
+  margin: -8px -10px 8px auto;
+  padding: 4px 10px;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tour-button:hover {
+  color: var(--ink);
+  border-color: var(--ink-secondary);
+}
+
+.tour-button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* The spotlight: a clear box whose giant shadow dims the rest of the page.
+   It lets the pointer through, so the highlighted feature still works. */
+.tour-spot,
+.tour-pop {
+  display: none;
+}
+
+.tour-open .tour-spot {
+  display: block;
+  position: fixed;
+  z-index: 1000;
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgba(20, 32, 46, 0.55);
+  pointer-events: none;
+  /* The spotlight glides from one feature to the next. */
+  transition: left 350ms ease, top 350ms ease, width 350ms ease, height 350ms ease;
+}
+
+.tour-open .tour-pop {
+  display: block;
+  position: fixed;
+  z-index: 1001;
+  width: min(320px, calc(100vw - 24px));
+  padding: 16px 18px 12px;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(20, 32, 46, 0.3);
+  font-family: var(--sans);
+  transition: left 350ms ease, top 350ms ease;
+}
+
+/* Day tooltips stay above the dimmed page, so hovering works during the tour. */
+.tour-open #tooltip {
+  z-index: 1002;
+}
+
+.tour-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+}
+
+.tour-title {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tour-text {
+  margin: 6px 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-spacer {
+  flex: 1;
+}
+
+.tour-actions button {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tour-skip {
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding-left: 0 !important;
+}
+
+.tour-back {
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.tour-next {
+  background: var(--navy);
+  border: 1px solid var(--navy);
+  color: #fff;
+  font-weight: 600;
 }

@@ -3,6 +3,9 @@
 // small pop-up with Back, Next and Skip buttons.
 //
 // Usage:
+//   Tour.attach({ card, button, steps })  start the tour once, the first time
+//                                         the chart card scrolls into view, and
+//                                         replay it when the button is clicked
 //   Tour.start([
 //     { target: element, title: "Pick a date range", text: "..." },
 //     ...
@@ -57,6 +60,21 @@ const Tour = (function () {
     window.addEventListener("resize", place);
     document.addEventListener("keydown", onKey);
     go(0);
+  }
+
+  function attach({ card, button, steps }) {
+    button.addEventListener("click", () => start(steps));
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      // If another chart's tour is still open, wait for the next time this
+      // card scrolls into view instead.
+      if (document.body.classList.contains("tour-open")) return;
+      observer.disconnect(); // only once per visit
+      start(steps);
+      // Fire when the top of the card reaches the middle of the window. (A
+      // card can be taller than the window, so "half visible" may never happen.)
+    }, { rootMargin: "0px 0px -50% 0px" });
+    observer.observe(card);
   }
 
   function end() {
@@ -129,5 +147,5 @@ const Tour = (function () {
     pop.style.left = `${left}px`;
   }
 
-  return { start, end };
+  return { attach, start, end };
 })();

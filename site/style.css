@@ -558,30 +558,78 @@ rect.day.dimmed {
   margin-bottom: 8px;
 }
 
-.v2-step-text {
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  font-weight: 700;
-  margin: 0;
-  flex: 1 1 360px;
+/* "Show all 2026" is the main action, "Reset to 2025 only" the secondary one. */
+.v2-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-#v2-step {
+.v2-buttons button {
   font-family: var(--sans);
   font-size: 0.9rem;
   font-weight: 600;
   padding: 8px 18px;
   border-radius: 8px;
   cursor: pointer;
+}
+
+#v2-show-all {
   background: var(--ink);
   color: var(--paper);
   border: 1px solid var(--ink);
 }
 
-#v2-step[aria-pressed="true"] {
+#v2-reset {
   background: var(--surface);
   color: var(--ink);
-  border-color: var(--rule);
+  border: 1px solid var(--rule);
+}
+
+#v2-reset:hover:not(:disabled) {
+  border-color: var(--ink-secondary);
+}
+
+.v2-buttons button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Clickable columns: tinted when 2026 shows, highlighted under the pointer. */
+.v2-svg.is-pointing {
+  cursor: pointer;
+}
+
+.col-bg {
+  fill: transparent;
+  transition: fill 150ms;
+}
+
+.col-bg.is-shown {
+  fill: #f4f2ed;
+}
+
+.col-bg.is-hover {
+  fill: #ebe8e1;
+}
+
+.col-hint {
+  font-family: var(--sans);
+  font-size: 11px;
+  fill: var(--muted);
+  pointer-events: none;
+}
+
+.col-hint.is-hover {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.col-dividers line {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.6;
 }
 
 .year-key {
@@ -767,7 +815,20 @@ figcaption {
   height: 12px;
   padding: 0;
   border: none;
-  cursor: default;
+  cursor: pointer;
+}
+
+/* A clicked step: a dark underline-style outline that stays after hover. */
+.v3-strip-step.is-chosen {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+.v3-strip-end {
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 .v3-strip-step:first-child {
@@ -794,8 +855,25 @@ figcaption {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  font-family: var(--sans);
   font-size: 0.8rem;
   color: var(--ink-secondary);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 5px 12px 5px 8px;
+  cursor: pointer;
+}
+
+.v3-ring-note:hover {
+  border-color: var(--ink-secondary);
+}
+
+.v3-ring-note.is-on {
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 .v3-ring-key {

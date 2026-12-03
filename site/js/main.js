@@ -84,18 +84,11 @@ function setUpTour() {
       text: "Open the details to compare the dates you picked in 2026, 2025 and 2024.",
     },
   ];
-  document.getElementById("v1-tour-button").addEventListener("click", () => Tour.start(steps));
-
-  const card = document.querySelector("#visual-1 .chart-card");
-  const observer = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) {
-      observer.disconnect(); // only once per visit
-      Tour.start(steps);
-    }
-    // Fire when the top of the chart reaches the middle of the window. (The
-    // card can be taller than the window, so "half visible" may never happen.)
-  }, { rootMargin: "0px 0px -50% 0px" });
-  observer.observe(card);
+  Tour.attach({
+    card: document.querySelector("#visual-1 .chart-card"),
+    button: document.getElementById("v1-tour-button"),
+    steps,
+  });
 }
 
 // ---------------------------------------------------------------------------

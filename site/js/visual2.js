@@ -1,23 +1,13 @@
-// Visual 2: loads fog_days.json, keeps which years are showing, and connects
-// the chart to the "Add 2026" button.
+// Visual 2: loads fog_days.json, keeps which columns show 2026, and connects
+// the chart to the "Show all 2026" and "Reset to 2025 only" buttons.
 //
 // Wrapped in a function so its names (state, ...) don't clash with main.js.
 // In plain browser scripts, top-level names are shared by every file.
 (function () {
-  const STEPS = {
-    2025: {
-      years: [2025],
-      text: "In 2025, the more fog, the more delays. Clear days were SFO's easy days.",
-      button: "Add 2026",
-    },
-    2026: {
-      years: [2025, 2026],
-      text: "In 2026, the line is mostly flat. Fog or no fog, about half of arrivals were late.",
-      button: "Show 2025 only",
-    },
-  };
-
-  const state = { step: 2025 };
+  const BIN_IDS = ["none", "low", "mid", "high"];
+  // All 2025 days always show. These are the columns where the reader has
+  // added 2026. The chart opens with none.
+  const state = { with2026: Object.fromEntries(BIN_IDS.map((id) => [id, false])) };
   const parse = d3.timeParse("%Y-%m-%d");
 
   d3.json("data/fog_days.json").then((raw) => {
@@ -32,22 +22,60 @@
       };
     });
 
-    FogDays.init(document.getElementById("fog-days"), days, { onHover: showDayTip });
-    d3.select("#v2-step").on("click", () => {
-      state.step = state.step === 2025 ? 2026 : 2025;
-      update();
+    FogDays.init(document.getElementById("fog-days"), days, {
+      onHover: showDayTip,
+      // Clicking a column adds its 2026 days, and clicking again removes them.
+      onColumnClick: (bin) => {
+        state.with2026[bin] = !state.with2026[bin];
+        update();
+      },
     });
+    d3.select("#v2-show-all").on("click", () => setAll(true));
+    d3.select("#v2-reset").on("click", () => setAll(false));
+    setUpTour();
     update();
   });
 
+  function setAll(on) {
+    for (const id of BIN_IDS) state.with2026[id] = on;
+    update();
+  }
+
   function update() {
-    const step = STEPS[state.step];
-    FogDays.render({ years: step.years, color: COLORS.periods.ban_closure });
-    d3.select("#v2-step").text(step.button).attr("aria-pressed", state.step === 2026);
-    d3.select("#v2-step-text").text(step.text);
+    FogDays.render({ with2026: state.with2026, color: COLORS.periods.ban_closure });
+    const count = BIN_IDS.filter((id) => state.with2026[id]).length;
+    // Each button is greyed out when clicking it would change nothing.
+    d3.select("#v2-show-all").property("disabled", count === BIN_IDS.length);
+    d3.select("#v2-reset").property("disabled", count === 0);
+
     d3.select("#v2-key-2025").style("background", COLORS.priorYear);
     d3.select("#v2-key-2026").style("background", COLORS.periods.ban_closure);
-    d3.select("#v2-key-2026-item").classed("faded", state.step === 2025);
+    d3.select("#v2-key-2026-item").classed("faded", count === 0);
+  }
+
+  // The guided tour of this chart (see js/tour.js).
+  function setUpTour() {
+    Tour.attach({
+      card: document.querySelector("#visual-2 .chart-card"),
+      button: document.getElementById("v2-tour-button"),
+      steps: [
+        {
+          target: document.getElementById("fog-days"),
+          title: "Every 2025 day",
+          text: "Each dot is one day in 2025, grouped by how much of it was foggy. The line joins the typical day in each column. Hover over any dot to see that day.",
+        },
+        {
+          target: FogDays.columnNode("none"),
+          title: "Add 2026 to a column",
+          text: "Click a column to add the 2026 days with the same weather. Click it again to remove them. Try \"No fog\" first.",
+        },
+        {
+          target: document.getElementById("v2-buttons"),
+          title: "Compare everything",
+          text: "Show all of 2026 at once, or reset to 2025 only.",
+        },
+      ],
+    });
   }
 
   // ---------------------------------------------------------------------------

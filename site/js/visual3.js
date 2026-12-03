@@ -31,7 +31,10 @@
 
   // selected: the city whose popup is showing. pinned: true when it was
   // picked from the menu or clicked, so it stays open after the pointer leaves.
-  const state = { selected: null, pinned: false, step: null };
+  // step: the color step under the pointer, previewed while hovering.
+  // chosen: the color steps the reader clicked, kept after the pointer leaves.
+  // oaksjcOnly: true to keep only cities that also fly to Oakland or San Jose.
+  const state = { selected: null, pinned: false, step: null, chosen: new Set(), oaksjcOnly: false };
   let list, byCode;
 
   const fmt1 = d3.format(".1f");
@@ -63,6 +66,11 @@
       onMove: placePopup,
     });
     buildLegend(); // after the map, because hovering the legend redraws it
+    d3.select("#v3-oaksjc").on("click", () => {
+      state.oaksjcOnly = !state.oaksjcOnly;
+      update();
+    });
+    setUpTour();
     d3.select("#v3-zoom-in").on("click", () => CityMap.zoomBy(2, state.selected));
     d3.select("#v3-zoom-out").on("click", () => CityMap.zoomBy(0.5, state.selected));
     d3.select("#v3-zoom-reset").on("click", () => CityMap.resetZoom());
@@ -78,40 +86,102 @@
     update();
   }
 
+  // Which cities stay bright, or null when no filter is on and all are bright.
+  // A hovered color step previews on its own. Otherwise a city must be in one
+  // of the clicked steps (if any) and, with the button on, fly to OAK or SJC.
+  function highlightTest() {
+    const steps = state.step ? [state.step] : [...state.chosen];
+    if (!steps.length && !state.oaksjcOnly) return null;
+    return (c) => (!steps.length || steps.some((s) => s.test(c.change)))
+      && (!state.oaksjcOnly || c.hasComparison);
+  }
+
   function update() {
-    const step = state.step;
+    const highlight = highlightTest();
     CityMap.render({
       colorOf: (c) => color(c.change),
       selected: state.selected,
       labelled: LABELLED,
-      highlight: step ? (c) => step.test(c.change) : null,
+      highlight,
     });
+    syncLegend(highlight);
+    d3.select("#v3-oaksjc")
+      .classed("is-on", state.oaksjcOnly)
+      .attr("aria-pressed", state.oaksjcOnly);
     d3.select("#v3-city-select").property("value", state.selected ?? "");
     renderPopup(state.selected ? byCode.get(state.selected) : null);
   }
 
   // ---------------------------------------------------------------------------
-  // Legend: one strip of color steps. Hovering a step names its range and
-  // highlights the cities in it.
+  // Legend: one strip of color steps, from least to most added delay.
+  // Hovering a step previews its cities. Clicking keeps it selected, and
+  // several steps can be selected at once. Clicking again clears it.
   // ---------------------------------------------------------------------------
 
   function buildLegend() {
-    const readout = d3.select("#v3-legend-readout");
-    const showStep = (step) => {
-      state.step = step;
-      readout.text(step
-        ? `${step.label} · ${list.filter((c) => step.test(c.change)).length} cities`
-        : "Hover the colors");
-      update();
-    };
     d3.select("#v3-strip").selectAll("button").data(STEPS).join("button")
       .attr("type", "button")
       .attr("class", "v3-strip-step")
       .attr("aria-label", (s) => s.label)
       .style("background", (s) => s.color)
-      .on("pointerenter focus", (event, s) => showStep(s))
-      .on("pointerleave blur", () => showStep(null));
-    showStep(null);
+      .on("pointerenter focus", (event, s) => { state.step = s; update(); })
+      .on("pointerleave blur", () => { state.step = null; update(); })
+      .on("click", (event, s) => {
+        if (state.chosen.has(s)) state.chosen.delete(s);
+        else state.chosen.add(s);
+        update();
+      });
+  }
+
+  function syncLegend(highlight) {
+    d3.select("#v3-strip").selectAll("button")
+      .classed("is-chosen", (s) => state.chosen.has(s))
+      .attr("aria-pressed", (s) => state.chosen.has(s));
+    const count = highlight ? list.filter(highlight).length : list.length;
+    const n = state.chosen.size;
+    d3.select("#v3-legend-readout").text(
+      state.step ? `${state.step.label} · ${count} cities`
+        : n ? `${n} ${n === 1 ? "range" : "ranges"} selected · ${count} cities`
+          : state.oaksjcOnly ? `${count} cities`
+            : "Hover or click the colors");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Guided tour of this chart (see js/tour.js).
+  // ---------------------------------------------------------------------------
+
+  function setUpTour() {
+    Tour.attach({
+      card: document.querySelector("#visual-3 .chart-card"),
+      button: document.getElementById("v3-tour-button"),
+      steps: [
+        {
+          target: document.getElementById("v3-key"),
+          title: "How much later did flights leave?",
+          text: "Each color is how many more minutes a city's SFO flights waited in 2026, from least to most. Hover a color to spot those cities, and click to keep it selected.",
+        },
+        {
+          target: document.getElementById("city-map"),
+          title: "Hover any city",
+          text: "See its delay to SFO, and how its flights to Oakland and San Jose changed.",
+        },
+        {
+          target: document.getElementById("v3-oaksjc"),
+          title: "Compare with Oakland and San Jose",
+          text: "Show only cities that also fly to Oakland or San Jose, where that comparison is possible.",
+        },
+        {
+          target: document.getElementById("v3-city-select"),
+          title: "Find your city",
+          text: "Pick your city to zoom to it and see its numbers.",
+        },
+        {
+          target: document.getElementById("v3-zoom"),
+          title: "Move around the map",
+          text: "Pinch, or hold Ctrl/⌘ and scroll, to zoom. Drag to move. Reset brings back the whole country.",
+        },
+      ],
+    });
   }
 
   // ---------------------------------------------------------------------------
